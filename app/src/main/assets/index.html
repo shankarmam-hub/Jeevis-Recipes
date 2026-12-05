@@ -175,7 +175,11 @@ function recipeView(){
     ${r.procedure?`<div class="card"><h3>Procedure</h3><div class="pre">${esc(r.procedure)}</div></div>`:''}
     ${r.notes?`<div class="card"><h3>Notes</h3><div class="pre">${esc(r.notes)}</div></div>`:''}
     <div class="row"><button class="btn sec" style="flex:1" onclick="editRecipe('${r.id}')">Edit</button>
-    <button class="btn sec" style="flex:1" onclick="shareRecipe()">Share</button></div>`;
+    <button class="btn pri" style="flex:1" onclick="document.getElementById('shr').classList.toggle('hide')">Share</button></div>
+    <div id="shr" class="card hide" style="margin-top:10px"><h3>Share recipe for ${fmt(t)} g</h3>
+      <button class="btn pri" style="width:100%;margin-bottom:8px" onclick="sharePdf(true)">📄 PDF with cost</button>
+      <button class="btn sec" style="width:100%;margin-bottom:8px" onclick="sharePdf(false)">📄 PDF without cost (for kitchen)</button>
+      <button class="btn sec" style="width:100%" onclick="shareRecipe()">💬 Text message</button></div>`;
 }
 function calcBlock(r,t){
   const f=t/r.base;let wt=0,cost=0,miss=0;
@@ -202,6 +206,25 @@ function setT(v,typing){
   if(typing){document.getElementById('calc').innerHTML=calcBlock(r,target??r.base);
     document.querySelectorAll('.chip').forEach((c,i)=>c.classList.toggle('on',QUICK[i]===v));}
   else render();
+}
+function pdfData(showCost){
+  const r=rec(curId),t=target??r.base,f=t/r.base;let wt=0,cost=0,miss=0;
+  const rows=r.items.map(i=>{const g=ing(i.ingId),q=i.qty*f,c=itemCost(i,f);
+    if(i.unit==='g')wt+=q;else if(i.unit==='kg')wt+=q*1000;if(c===null)miss++;else cost+=c;
+    return{n:g?g.name:'?',b:`${fmt(i.qty)} ${i.unit} in ${fmt(r.base)} g`,q:`${fmt(q)} ${i.unit}`,q2:(i.unit==='g'&&q>=1000)?`${fmt(q/1000)} kg`:'',c:c===null?'no price':rs(c)}});
+  const d=new Date();
+  return {title:r.name,brand:r.brand,company:'Jeevis Millet',batch:`Batch: ${fmt(t)} g   (recipe base ${fmt(r.base)} g, × ${fmt(f)})`,
+    date:d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}),showCost,
+    boxes:[{v:rs(cost),l:`Batch cost (${fmt(t)} g)`},{v:wt?rs(cost/wt*1000):'—',l:'Cost per kg'}],
+    warn:miss?`${miss} ingredient${miss>1?'s have':' has'} no price — cost is incomplete`:'',
+    rows,totalQ:`${fmt(wt)} g`,totalC:rs(cost),procedure:r.procedure||'',notes:r.notes||'',
+    footer:'Jeevis Millet · '+r.brand+' · Confidential recipe'};
+}
+function sharePdf(showCost){
+  const r=rec(curId),t=target??r.base,d=pdfData(showCost);
+  const name=`${r.name}_${t>=1000?fmt(t/1000)+'kg':fmt(t)+'g'}.pdf`.replace(/\s+/g,'_');
+  if(window.Android&&Android.sharePdf)Android.sharePdf(JSON.stringify(d),name);
+  else toast('PDF works in the phone app');
 }
 function shareRecipe(){
   const r=rec(curId),t=target??r.base,f=t/r.base;let cost=0;
