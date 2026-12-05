@@ -59,6 +59,9 @@
   .cost b{display:block;font-size:20px;color:var(--o)}
   .cost span{font-size:12px;color:var(--m)}
   .price{font-weight:700;color:var(--o);text-align:right;white-space:nowrap}
+  tr.hd td{background:var(--gl);color:var(--g);font-weight:700;font-size:14px;padding:7px 8px}
+  .hrow{display:grid;grid-template-columns:1fr 34px;gap:6px;margin:10px 0 6px}
+  .hrow input{background:var(--gl);font-weight:700;color:var(--g)}
   .newbox{background:var(--gl);border-radius:10px;padding:10px;margin:8px 0}
 </style>
 </head>
@@ -93,8 +96,14 @@ function load(){
 }
 function migrate(d){ // old recipes stored ingredient names; link them to the master list
   d.recipes.forEach(r=>r.items.forEach(i=>{
-    if(!i.ingId&&i.name){const ing=findOrAddIng(d,i.name,baseUnit(i.unit));i.ingId=ing.id;delete i.name}
+    if(!i.h&&!i.ingId&&i.name){const ing=findOrAddIng(d,i.name,baseUnit(i.unit));i.ingId=ing.id;delete i.name}
   }));
+  // rows with 0 quantity are really sub-headings: convert them
+  const conv=new Set();
+  d.recipes.forEach(r=>{r.items=r.items.map(i=>{
+    if(!i.h&&i.ingId&&!(Number(i.qty)>0)){const g=d.ingredients.find(x=>x.id===i.ingId);conv.add(i.ingId);return{h:g?g.name:'—'}}
+    return i})});
+  d.ingredients=d.ingredients.filter(g=>!conv.has(g.id)||(g.price>0)||d.recipes.some(r=>r.items.some(i=>i.ingId===g.id)));
 }
 function save(){localStorage.setItem(KEY,JSON.stringify(db))}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
@@ -114,7 +123,7 @@ function findOrAddIng(d,name,unit){
 function hasPrice(g){return g&&g.price>0&&g.priceQty>0}
 function itemCost(i,f){const g=ing(i.ingId);if(!hasPrice(g))return null;return i.qty*f*(MULT[i.unit]||1)/g.priceQty*g.price}
 function usedIn(id){return db.recipes.filter(r=>r.items.some(i=>i.ingId===id))}
-function recipeCost(r){let c=0,miss=0;r.items.forEach(i=>{const x=itemCost(i,1);if(x===null)miss++;else c+=x});return{c,miss}}
+function recipeCost(r){let c=0,miss=0;r.items.forEach(i=>{if(i.h)return;const x=itemCost(i,1);if(x===null)miss++;else c+=x});return{c,miss}}
 
 /* ---------- navigation ---------- */
 function go(v,id){stack.push([view,curId]);view=v;curId=(id===undefined?curId:id);render();window.scrollTo(0,0)}
@@ -154,7 +163,7 @@ function recipeItems(){
   return list.map(r=>{const {c,miss}=recipeCost(r);
     return `<div class="card rc" onclick="target=null;go('recipe','${r.id}')">
       <div style="flex:1"><div class="nm">${esc(r.name)}</div>
-      <div class="sub">${r.items.length} ingredients · base ${fmt(r.base)} g${c?` · <b style="color:var(--o)">${rs(c/r.base*1000)}/kg</b>${miss?'*':''}`:''}</div></div>
+      <div class="sub">${r.items.filter(i=>!i.h).length} ingredients · base ${fmt(r.base)} g${c?` · <b style="color:var(--o)">${rs(c/r.base*1000)}/kg</b>${miss?'*':''}`:''}</div></div>
       <span class="badge b-${r.brand}">${r.brand}</span></div>`}).join('');
 }
 
@@ -184,6 +193,7 @@ function recipeView(){
 function calcBlock(r,t){
   const f=t/r.base;let wt=0,cost=0,miss=0;
   const rows=r.items.map(i=>{
+    if(i.h)return `<tr class="hd"><td colspan="3">${esc(i.h)}</td></tr>`;
     const g=ing(i.ingId),q=i.qty*f,c=itemCost(i,f);
     if(i.unit==='g')wt+=q;else if(i.unit==='kg')wt+=q*1000;
     if(c===null)miss++;else cost+=c;
@@ -209,7 +219,7 @@ function setT(v,typing){
 }
 function pdfData(showCost){
   const r=rec(curId),t=target??r.base,f=t/r.base;let wt=0,cost=0,miss=0;
-  const rows=r.items.map(i=>{const g=ing(i.ingId),q=i.qty*f,c=itemCost(i,f);
+  const rows=r.items.map(i=>{if(i.h)return{h:i.h};const g=ing(i.ingId),q=i.qty*f,c=itemCost(i,f);
     if(i.unit==='g')wt+=q;else if(i.unit==='kg')wt+=q*1000;if(c===null)miss++;else cost+=c;
     return{n:g?g.name:'?',b:`${fmt(i.qty)} ${i.unit} in ${fmt(r.base)} g`,q:`${fmt(q)} ${i.unit}`,q2:(i.unit==='g'&&q>=1000)?`${fmt(q/1000)} kg`:'',c:c===null?'no price':rs(c)}});
   const d=new Date();
@@ -229,7 +239,7 @@ function sharePdf(showCost){
 function shareRecipe(){
   const r=rec(curId),t=target??r.base,f=t/r.base;let cost=0;
   let s=`${r.name} (${r.brand}) — batch ${fmt(t)} g\n\n`;
-  r.items.forEach(i=>{const g=ing(i.ingId);s+=`• ${g?g.name:'?'}: ${fmt(i.qty*f)} ${i.unit}\n`;cost+=itemCost(i,f)||0});
+  r.items.forEach(i=>{if(i.h){s+=`\n*${i.h}*\n`;return}const g=ing(i.ingId);s+=`• ${g?g.name:'?'}: ${fmt(i.qty*f)} ${i.unit}\n`;cost+=itemCost(i,f)||0});
   if(r.procedure)s+=`\nProcedure:\n${r.procedure}\n`;
   if(r.notes)s+=`\nNotes:\n${r.notes}\n`;
   shareText(s);
@@ -247,7 +257,10 @@ function ingOptions(sel){
 }
 function editView(){
   const d=draft;
-  const rows=d.items.map((i,k)=>{const g=ing(i.ingId);
+  const rows=d.items.map((i,k)=>{if(i.h!==undefined)return `<div class="hrow">
+      <input placeholder="Sub-heading" value="${esc(i.h)}" oninput="draft.items[${k}].h=this.value">
+      <button class="x" onclick="draft.items.splice(${k},1);render()">×</button></div>`;
+    const g=ing(i.ingId);
     return `<div class="ing">
       <select onchange="pickIng(${k},this.value)">${ingOptions(i.ingId)}</select>
       <input placeholder="Qty" type="number" inputmode="decimal" value="${esc(i.qty)}" oninput="draft.items[${k}].qty=this.value">
@@ -260,10 +273,11 @@ function editView(){
       <div style="flex:1"><label>Recipe is for (grams)</label><input type="number" inputmode="decimal" value="${esc(d.base)}" oninput="draft.base=this.value"></div></div>
     </div>
     <div class="card"><h3>Ingredients (for base quantity)</h3>${rows}
-      <div class="row" style="margin-top:8px"><button class="btn sec" style="flex:1" onclick="draft.items.push({ingId:'',qty:'',unit:'g'});newFor=null;render()">+ Add ingredient</button>
+      <div class="row" style="margin-top:8px"><button class="btn sec" style="flex:1" onclick="draft.items.push({ingId:'',qty:'',unit:'g'});newFor=null;render()">+ Ingredient</button>
+      <button class="btn sec" style="flex:1" onclick="draft.items.push({h:''});newFor=null;render()">+ Heading</button>
       <button class="btn sec" style="flex:1" onclick="document.getElementById('pst').classList.toggle('hide')">Paste list</button></div>
-      <div id="pst" class="hide"><label>Paste lines from Excel / WhatsApp — one per line, e.g. <i>Ragi flour 500 g</i>. New names are added to Ingredients.</label>
-      <textarea id="pstT" placeholder="Ragi flour	500&#10;Rice flour, 200&#10;Chilli powder 15 g"></textarea>
+      <div id="pst" class="hide"><label>Paste lines from Excel / WhatsApp — one per line, e.g. <i>Ragi flour 500 g</i>. A line <b>without a quantity</b> becomes a <b>sub-heading</b>. New names are added to Ingredients.</label>
+      <textarea id="pstT" placeholder="Masala:&#10;Chilli powder 15 g&#10;Turmeric 5&#10;For marination&#10;Salt 12"></textarea>
       <button class="btn pri" style="margin-top:8px" onclick="pasteList()">Add these</button></div>
     </div>
     <div class="card"><label style="margin-top:0">Procedure</label><textarea oninput="draft.procedure=this.value" placeholder="Step 1…">${esc(d.procedure)}</textarea>
@@ -293,18 +307,19 @@ function pasteList(){
   const lines=document.getElementById('pstT').value.split(/\n/).map(s=>s.trim()).filter(Boolean);
   const re=/^(.*?)[\s,:\t\-–=]+([\d.,]+)\s*(g|gm|gms|grams?|kg|ml|l|ltr|nos|no|tsp|tbsp|pinch)?\.?$/i;
   const map={gm:'g',gms:'g',gram:'g',grams:'g',ltr:'l',no:'nos'};let n=0;
-  draft.items=draft.items.filter(i=>i.ingId||i.qty);
+  draft.items=draft.items.filter(i=>i.h||i.ingId||i.qty);let hn=0;
   lines.forEach(l=>{const m=l.match(re);let name=l,qty='',u='g';
-    if(m){name=m[1].trim();qty=num(m[2]);u=(m[3]||'g').toLowerCase();u=map[u]||u;n++}
+    if(m&&num(m[2])>0&&!/^#/.test(l)){name=m[1].trim();qty=num(m[2]);u=(m[3]||'g').toLowerCase();u=map[u]||u;n++}
+    else{draft.items.push({h:l.replace(/^#+\s*/,'').replace(/[\s:\-–]+$/,'')});hn++;return}
     const g=findOrAddIng(db,name,baseUnit(u));draft.items.push({ingId:g.id,qty,unit:unitsFor(g).includes(u)?u:unitsFor(g)[0]})});
-  save();render();toast(n+' ingredients added — please check them');
+  save();render();toast(`${n} ingredients, ${hn} headings added — please check them`);
 }
 function saveDraft(){
   const d=draft;
   if(!d.name.trim())return toast('Enter recipe name');
   if(num(d.base)<=0)return toast('Enter base quantity');
-  d.items=d.items.filter(i=>i.ingId&&ing(i.ingId)).map(i=>({ingId:i.ingId,qty:num(i.qty),unit:i.unit}));
-  if(!d.items.length)return toast('Add at least one ingredient');
+  d.items=d.items.filter(i=>i.h!==undefined?i.h.trim():(i.ingId&&ing(i.ingId))).map(i=>i.h!==undefined?{h:i.h.trim()}:({ingId:i.ingId,qty:num(i.qty),unit:i.unit}));
+  if(!d.items.some(i=>!i.h))return toast('Add at least one ingredient');
   d.base=num(d.base);d.name=d.name.trim();d.updated=Date.now();
   if(d.id){db.recipes[db.recipes.findIndex(r=>r.id===d.id)]=d}else{d.id=uid();db.recipes.push(d)}
   save();draft=null;

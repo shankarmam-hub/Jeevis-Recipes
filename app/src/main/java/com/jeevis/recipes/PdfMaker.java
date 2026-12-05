@@ -177,6 +177,17 @@ public class PdfMaker {
         JSONArray rows = d.optJSONArray("rows");
         for (int i = 0; rows != null && i < rows.length(); i++) {
             JSONObject r = rows.getJSONObject(i);
+            if (r.has("h")) {
+                StaticLayout hl = lay(r.optString("h"), paint(11, true, GREEN), w - 16, Layout.Alignment.ALIGN_NORMAL);
+                float hh = hl.getHeight() + 10;
+                if (y + hh + 30 > H - M - 10) { newPage(); header.run(); }
+                Paint hb = new Paint();
+                hb.setColor(Color.rgb(232, 242, 234));
+                c.drawRect(M, y, W - M, y + hh, hb);
+                drawLayout(hl, M + 8, y + 5);
+                y += hh + 3;
+                continue;
+            }
             StaticLayout nl = lay(r.optString("n"), nP, nW - 4, Layout.Alignment.ALIGN_NORMAL);
             String sub = r.optString("b");
             float h = nl.getHeight() + (sub.isEmpty() ? 0 : 12) + 8;
