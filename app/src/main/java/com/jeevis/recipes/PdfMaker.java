@@ -219,6 +219,32 @@ public class PdfMaker {
         }
         y += 26;
 
+        // Packet cost table
+        JSONArray packs = d.optJSONArray("packs");
+        if (showCost && packs != null && packs.length() > 0) {
+            ensure(40 + 24 * packs.length());
+            y += 12;
+            c.drawText("PACKET COST", M, y + 10, paint(12, true, GREEN));
+            y += 20;
+            float[] colR = {M + 150, M + 290, M + 400, W - M - 4};
+            String[] hd = {"Pack", "Product", "Packing", "Total"};
+            c.drawText(hd[0], M + 4, y + 10, th);
+            for (int k = 1; k < 4; k++) c.drawText(hd[k], colR[k] - th.measureText(hd[k]), y + 10, th);
+            y += 15;
+            c.drawLine(M, y, W - M, y, ln);
+            TextPaint tot = paint(11.5f, true, ORANGE);
+            for (int i = 0; i < packs.length(); i++) {
+                JSONObject p = packs.getJSONObject(i);
+                c.drawText(p.optString("s"), M + 4, y + 16, paint(11, true, Color.BLACK));
+                String[] v = {"", p.optString("p"), p.optString("k"), p.optString("t")};
+                for (int k = 1; k < 3; k++) c.drawText(v[k], colR[k] - cP.measureText(v[k]), y + 16, cP);
+                c.drawText(v[3], colR[3] - tot.measureText(v[3]), y + 16, tot);
+                y += 24;
+                c.drawLine(M, y, W - M, y, ln);
+            }
+            y += 4;
+        }
+
         section("PROCEDURE", d.optString("procedure"));
         section("NOTES", d.optString("notes"));
         finishPage();

@@ -76,6 +76,7 @@
 <nav id="nav">
   <button id="navR" onclick="tabGo('list')"><b>📖</b>Recipes</button>
   <button id="navI" onclick="tabGo('ings')"><b>🧺</b>Ingredients</button>
+  <button id="navP" onclick="tabGo('packs')"><b>📦</b>Packing</button>
 </nav>
 
 <script>
@@ -91,7 +92,7 @@ function load(){
   let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   if(!d){d={recipes:[],ingredients:[]};
     try{const old=JSON.parse(localStorage.getItem(OLDKEY));if(old){d.recipes=old}}catch(e){}}
-  d.recipes=d.recipes||[];d.ingredients=d.ingredients||[];
+  d.recipes=d.recipes||[];d.ingredients=d.ingredients||[];if(!d.packs)d.packs=defaultPacks();if(!d.settings)d.settings={wastage:5};
   migrate(d);return d;
 }
 function migrate(d){ // old recipes stored ingredient names; link them to the master list
@@ -123,6 +124,7 @@ function findOrAddIng(d,name,unit){
 function hasPrice(g){return g&&g.price>0&&g.priceQty>0}
 function itemCost(i,f){const g=ing(i.ingId);if(!hasPrice(g))return null;return i.qty*f*(MULT[i.unit]||1)/g.priceQty*g.price}
 function usedIn(id){return db.recipes.filter(r=>r.items.some(i=>i.ingId===id))}
+function wf(){return 1+num(db.settings?.wastage)/100}
 function recipeCost(r){let c=0,miss=0;r.items.forEach(i=>{if(i.h)return;const x=itemCost(i,1);if(x===null)miss++;else c+=x});return{c,miss}}
 
 /* ---------- navigation ---------- */
@@ -130,22 +132,23 @@ function go(v,id){stack.push([view,curId]);view=v;curId=(id===undefined?curId:id
 function tabGo(v){stack=[];view=v;curId=null;render();window.scrollTo(0,0)}
 function appBack(){
   if(view==='list')return false;
-  if(view==='ings'){tabGo('list');return true}
+  if(view==='ings'||view==='packs'){tabGo('list');return true}
   const p=stack.pop()||['list',null];view=p[0];curId=p[1];render();return true;
 }
 function render(){
-  const m=document.getElementById('main'), top=view==='list'||view==='ings';
+  const m=document.getElementById('main'), top=view==='list'||view==='ings'||view==='packs';
   document.getElementById('backBtn').classList.toggle('hide',top);
   document.getElementById('menuBtn').classList.toggle('hide',!top);
   document.getElementById('nav').classList.toggle('hide',!top);
   const fab=document.getElementById('fab');fab.classList.toggle('hide',!top);
-  fab.textContent=view==='ings'?'+ Ingredient':'+ Recipe';
-  fab.onclick=view==='ings'?()=>editIng():()=>editRecipe();
+  fab.textContent=view==='ings'?'+ Ingredient':view==='packs'?'+ Pack size':'+ Recipe';
+  fab.onclick=view==='ings'?()=>editIng():view==='packs'?()=>editPack():()=>editRecipe();
+  document.getElementById('navP').classList.toggle('on',view==='packs');
   document.getElementById('navR').classList.toggle('on',view==='list');
   document.getElementById('navI').classList.toggle('on',view==='ings');
-  m.innerHTML=({list:listView,recipe:recipeView,edit:editView,ings:ingsView,ingEdit:ingEditView,backup:backupView})[view]();
+  m.innerHTML=({list:listView,recipe:recipeView,edit:editView,ings:ingsView,ingEdit:ingEditView,backup:backupView,packs:packsView,packEdit:packEditView})[view]();
   const r=rec(curId);
-  document.getElementById('title').textContent=({list:'Jeevis Recipes',ings:'Ingredients & Prices',backup:'Backup & Restore',
+  document.getElementById('title').textContent=({list:'Jeevis Recipes',ings:'Ingredients & Prices',packs:'Packing Cost',packEdit:'Pack Size',backup:'Backup & Restore',
     edit:draft&&draft.id?'Edit Recipe':'New Recipe',ingEdit:idraft&&idraft.id?'Edit Ingredient':'New Ingredient',recipe:r?r.name:''})[view];
 }
 
@@ -163,7 +166,7 @@ function recipeItems(){
   return list.map(r=>{const {c,miss}=recipeCost(r);
     return `<div class="card rc" onclick="target=null;go('recipe','${r.id}')">
       <div style="flex:1"><div class="nm">${esc(r.name)}</div>
-      <div class="sub">${r.items.filter(i=>!i.h).length} ingredients · base ${fmt(r.base)} g${c?` · <b style="color:var(--o)">${rs(c/r.base*1000)}/kg</b>${miss?'*':''}`:''}</div></div>
+      <div class="sub">${r.items.filter(i=>!i.h).length} ingredients · base ${fmt(r.base)} g${c?` · <b style="color:var(--o)">${rs(c*wf()/r.base*1000)}/kg</b>${miss?'*':''}`:''}</div></div>
       <span class="badge b-${r.brand}">${r.brand}</span></div>`}).join('');
 }
 
@@ -201,11 +204,15 @@ function calcBlock(r,t){
     return `<tr><td>${esc(g?g.name:'?')}<div class="hint">${fmt(i.qty)} ${i.unit} in ${fmt(r.base)} g</div></td>
       <td class="q">${fmt(q)} ${i.unit}${kg}</td><td class="c">${c===null?'<span class="warn">no price</span>':rs(c)}</td></tr>`;
   }).join('');
+  const wp=num(db.settings.wastage),waste=cost*wp/100,costW=cost+waste;
   return `<div class="card"><h3>Product cost</h3>
-      <div class="cost"><div><b>${rs(cost)}</b><span>Batch of ${fmt(t)} g</span></div>
-      <div><b>${wt?rs(cost/wt*1000):'—'}</b><span>Per kg</span></div></div>
+      <div class="cost"><div><b>${rs(costW)}</b><span>Batch of ${fmt(t)} g</span></div>
+      <div><b>${wt?rs(costW/wt*1000):'—'}</b><span>Per kg</span></div></div>
+      <div class="rc" style="justify-content:space-between;margin-top:10px;font-size:14px"><span>Ingredients</span><span>${rs(cost)}</span></div>
+      <div class="rc" style="justify-content:space-between;margin-top:4px;font-size:14px"><span>Wastage ${fmt(wp)}% <a href="#" onclick="tabGo('packs');return false" style="color:var(--g);font-size:12px">change</a></span><span>+ ${rs(waste)}</span></div>
       ${miss?`<div class="warn" style="margin-top:8px">⚠ ${miss} ingredient${miss>1?'s have':' has'} no price — add it in Ingredients.</div>`:''}
     </div>
+    ${packBlock(r,costW,wt,miss)}
     <div class="card"><h3>Ingredients</h3>
       <table><thead><tr><th>Item</th><th class="r">You need</th><th class="r">Cost</th></tr></thead>
       <tbody>${rows}<tr class="tot"><td>Total</td><td class="q">${fmt(wt)} g</td><td class="c"><b>${rs(cost)}</b></td></tr></tbody></table>
@@ -225,9 +232,9 @@ function pdfData(showCost){
   const d=new Date();
   return {title:r.name,brand:r.brand,company:'Jeevis Millet',batch:`Batch: ${fmt(t)} g   (recipe base ${fmt(r.base)} g, × ${fmt(f)})`,
     date:d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}),showCost,
-    boxes:[{v:rs(cost),l:`Batch cost (${fmt(t)} g)`},{v:wt?rs(cost/wt*1000):'—',l:'Cost per kg'}],
+    boxes:[{v:rs(cost*wf()),l:`Batch cost (${fmt(t)} g) incl. ${fmt(num(db.settings.wastage))}% wastage`},{v:wt?rs(cost*wf()/wt*1000):'—',l:'Cost per kg'}],
     warn:miss?`${miss} ingredient${miss>1?'s have':' has'} no price — cost is incomplete`:'',
-    rows,totalQ:`${fmt(wt)} g`,totalC:rs(cost),procedure:r.procedure||'',notes:r.notes||'',
+    packs:packRows(r,cost*wf(),wt),rows,totalQ:`${fmt(wt)} g`,totalC:rs(cost),procedure:r.procedure||'',notes:r.notes||'',
     footer:'Jeevis Millet · '+r.brand+' · Confidential recipe'};
 }
 function sharePdf(showCost){
@@ -405,11 +412,83 @@ function delIng(){
   db.ingredients=db.ingredients.filter(g=>g.id!==idraft.id);save();idraft=null;tabGo('ings');toast('Deleted');
 }
 
+/* ---------- PACKING ---------- */
+let pfilter='Crisp7',pdraft=null;
+function defaultPacks(){const a=[];['Crisp7','Jeevis'].forEach(b=>[200,250,500].forEach(sz=>
+  a.push({id:uid(),brand:b,size:sz,parts:[]})));return a}
+function packTotal(p){return p.parts.reduce((t,x)=>t+num(x.c),0)}
+function packsFor(brand){return db.packs.filter(p=>p.brand===brand).sort((a,b)=>a.size-b.size)}
+function packRows(r,cost,wt){
+  if(!wt)return[];
+  return packsFor(r.brand).map(p=>{const prod=cost/wt*p.size,pk=packTotal(p);
+    return{s:`${fmt(p.size)} g`,p:rs(prod),k:pk?rs(pk):'—',t:rs(prod+pk)}});
+}
+function packBlock(r,cost,wt,miss){
+  const ps=packsFor(r.brand);
+  if(!ps.length)return `<div class="card"><h3>Packet cost</h3><div class="hint">No pack sizes for ${r.brand}. Add them in the Packing tab.</div></div>`;
+  if(!wt)return '';
+  const noPk=ps.filter(p=>!packTotal(p)).length;
+  return `<div class="card"><h3>Packet cost — ${esc(r.brand)}</h3>
+    <table><thead><tr><th>Pack</th><th class="r">Product</th><th class="r">Packing</th><th class="r">Total</th></tr></thead><tbody>
+    ${ps.map(p=>{const prod=cost/wt*p.size,pk=packTotal(p);
+      return `<tr><td><b>${fmt(p.size)} g</b></td><td class="c">${rs(prod)}</td><td class="c">${pk?rs(pk):'<span class="warn">add</span>'}</td>
+      <td class="q" style="color:var(--o)">${rs(prod+pk)}</td></tr>`}).join('')}</tbody></table>
+    ${miss?`<div class="warn" style="margin-top:6px">⚠ Some ingredient prices missing, so product cost is low.</div>`:''}
+    ${noPk?`<div class="warn" style="margin-top:6px">⚠ Enter packing costs in the Packing tab.</div>`:''}
+    <div class="hint" style="margin-top:6px">Product = cost per kg (incl. ${fmt(num(db.settings.wastage))}% wastage) × pack weight. Packing = what you entered in the Packing tab.</div></div>`;
+}
+function packsView(){
+  const tabs=BRANDS.map(b=>`<button class="tab ${pfilter===b?'on':''}" onclick="pfilter='${b}';render()">${b}</button>`).join('');
+  const ps=packsFor(pfilter);
+  return `<div class="card rc" style="justify-content:space-between"><div><div class="nm">Batch wastage</div>
+      <div class="sub">Added to every recipe's ingredient cost</div></div>
+      <div class="rc" style="gap:6px"><input type="number" inputmode="decimal" value="${esc(db.settings.wastage)}" style="width:72px;text-align:center;font-weight:700"
+        onchange="db.settings.wastage=num(this.value);save();toast('Wastage set to '+fmt(db.settings.wastage)+'%')"><b>%</b></div></div>
+    <div class="tabs">${tabs}</div>
+    <div class="hint" style="margin:-4px 0 10px">Packing material cost for each pack size. Used in every ${pfilter} recipe.</div>
+    ${ps.length?ps.map(p=>{const t=packTotal(p);return `<div class="card rc" onclick="editPack('${p.id}')">
+      <div style="flex:1"><div class="nm">${fmt(p.size)} g pack</div>
+      <div class="sub">${p.parts.filter(x=>num(x.c)).map(x=>`${esc(x.n)} ${rs(num(x.c))}`).join(' · ')||'No costs entered yet'}</div></div>
+      <div class="price">${t?rs(t):'<span class="warn">Add cost</span>'}<div class="hint" style="font-weight:400">${t?'per packet':''}</div></div></div>`}).join('')
+      :`<div class="empty">No pack sizes for ${pfilter}.<br>Tap <b>+ Pack size</b>.</div>`}`;
+}
+function editPack(id){
+  const p=id?db.packs.find(x=>x.id===id):null;
+  pdraft=p?JSON.parse(JSON.stringify(p)):{id:null,brand:pfilter,size:'',parts:[{n:'',c:''}]};
+  go('packEdit');
+}
+function packEditView(){
+  const d=pdraft;if(!d.parts.length)d.parts.push({n:'',c:''});
+  const parts=d.parts.map((x,k)=>`<div class="hrow" style="grid-template-columns:1fr 90px 34px;margin:0 0 6px">
+      <input style="background:#fff;font-weight:400;color:var(--t)" value="${esc(x.n)}" placeholder="e.g. Pouch, Label" oninput="pdraft.parts[${k}].n=this.value">
+      <input style="background:#fff;font-weight:400;color:var(--t)" type="number" inputmode="decimal" value="${esc(x.c)}" placeholder="₹" oninput="pdraft.parts[${k}].c=this.value;document.getElementById('ptot').textContent=rs(packTotal(pdraft))">
+      <button class="x" onclick="pdraft.parts.splice(${k},1);render()">×</button></div>`).join('');
+  return `<div class="card">
+      <div class="row"><div style="flex:1"><label style="margin-top:0">Brand</label><select onchange="pdraft.brand=this.value">${BRANDS.map(b=>`<option ${b===d.brand?'selected':''}>${b}</option>`).join('')}</select></div>
+      <div style="flex:1"><label style="margin-top:0">Pack weight (g)</label><input type="number" inputmode="decimal" value="${esc(d.size)}" oninput="pdraft.size=this.value" placeholder="e.g. 250"></div></div></div>
+    <div class="card"><h3>Packing cost per packet (₹)</h3>${parts}
+      <button class="btn sec" style="width:100%;margin-top:4px" onclick="pdraft.parts.push({n:'',c:''});render()">+ Add cost item</button>
+      <div class="rc" style="margin-top:12px;justify-content:space-between"><b>Total packing</b><b id="ptot" style="color:var(--o);font-size:20px">${rs(packTotal(d))}</b></div></div>
+    <div class="row"><button class="btn pri" style="flex:2" onclick="savePack()">Save</button>
+    ${d.id?`<button class="btn del" style="flex:1" onclick="delPack()">Delete</button>`:''}</div>`;
+}
+function savePack(){
+  const d=pdraft;d.size=num(d.size);if(d.size<=0)return toast('Enter pack weight');
+  if(db.packs.some(p=>p.id!==d.id&&p.brand===d.brand&&p.size===d.size))return toast(`${d.brand} ${d.size} g already exists`);
+  d.parts=d.parts.filter(x=>x.n.trim()||num(x.c)).map(x=>({n:x.n.trim()||'Item',c:num(x.c)}));
+  if(d.id)db.packs[db.packs.findIndex(p=>p.id===d.id)]=d;else{d.id=uid();db.packs.push(d)}
+  pfilter=d.brand;save();pdraft=null;appBack();toast('Saved');
+}
+function delPack(){
+  if(!confirmDel){confirmDel=true;toast('Tap Delete again to confirm');setTimeout(()=>confirmDel=false,3000);return}
+  db.packs=db.packs.filter(p=>p.id!==pdraft.id);save();pdraft=null;tabGo('packs');toast('Deleted');
+}
+
 /* ---------- BACKUP ---------- */
 function backupView(){
   return `<div class="card"><h3>Backup</h3>
     <p class="hint">Recipes and ingredient prices are stored only on this phone. Take a backup regularly and keep it on WhatsApp / Drive / email.</p>
-    <button class="btn pri" onclick="shareText(JSON.stringify({app:'JeevisRecipes',v:2,...db}))">Share backup (${db.recipes.length} recipes, ${db.ingredients.length} ingredients)</button></div>
+    <button class="btn pri" onclick="shareText(JSON.stringify({app:'JeevisRecipes',v:2,...db}))">Share backup (${db.recipes.length} recipes, ${db.ingredients.length} ingredients, ${db.packs.length} pack sizes)</button></div>
     <div class="card"><h3>Restore</h3>
     <p class="hint">Paste the backup text below. This replaces the data on this phone.</p>
     <textarea id="rst" placeholder='{"app":"JeevisRecipes",…}'></textarea>
@@ -417,7 +496,7 @@ function backupView(){
 }
 function restore(){
   try{const o=JSON.parse(document.getElementById('rst').value);
-    const d={recipes:Array.isArray(o)?o:(o.recipes||[]),ingredients:o.ingredients||[]};
+    const d={recipes:Array.isArray(o)?o:(o.recipes||[]),ingredients:o.ingredients||[],packs:o.packs||defaultPacks(),settings:o.settings||{wastage:5}};
     if(!d.recipes.length&&!d.ingredients.length)throw 0;
     migrate(d);db=d;save();toast(`Restored ${d.recipes.length} recipes, ${d.ingredients.length} ingredients`);tabGo('list');
   }catch(e){toast('Backup text is not valid')}
