@@ -11,22 +11,26 @@
   header{position:sticky;top:0;z-index:5;background:var(--g);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px}
   header h1{font-size:19px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   header button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:8px;padding:8px 12px;font-size:15px}
-  main{padding:14px 14px 90px;max-width:720px;margin:0 auto}
+  main{padding:14px 14px 150px;max-width:720px;margin:0 auto}
   .card{background:var(--card);border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
   .tabs{display:flex;gap:8px;margin-bottom:12px;overflow-x:auto}
   .tab{border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 14px;font-size:14px;white-space:nowrap}
   .tab.on{background:var(--g);color:#fff;border-color:var(--g)}
-  input,select,textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+  input,select,textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--t)}
   textarea{min-height:110px;resize:vertical}
   label{display:block;font-size:13px;color:var(--m);margin:10px 0 4px}
   .rc{display:flex;align-items:center;gap:10px}
-  .rc .nm{font-weight:600;font-size:16px}
-  .badge{font-size:11px;padding:3px 8px;border-radius:10px;font-weight:600}
+  .nm{font-weight:600;font-size:16px}
+  .badge{font-size:11px;padding:3px 8px;border-radius:10px;font-weight:600;white-space:nowrap}
   .b-Crisp7{background:var(--gl);color:var(--g)}
   .b-Jeevis{background:var(--ol);color:var(--o)}
   .b-Other{background:#eee;color:#555}
   .sub{color:var(--m);font-size:13px;margin-top:3px}
-  .fab{position:fixed;right:18px;bottom:22px;background:var(--o);color:#fff;border:0;border-radius:30px;padding:15px 22px;font-size:16px;font-weight:600;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+  .fab{position:fixed;right:18px;bottom:84px;background:var(--o);color:#fff;border:0;border-radius:30px;padding:15px 22px;font-size:16px;font-weight:600;box-shadow:0 3px 10px rgba(0,0,0,.25);z-index:6}
+  nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:6}
+  nav button{flex:1;border:0;background:none;padding:10px 0 12px;font:inherit;font-size:13px;color:var(--m)}
+  nav button b{display:block;font-size:20px;line-height:1.2}
+  nav button.on{color:var(--g);font-weight:700}
   .btn{border:0;border-radius:8px;padding:11px 16px;font:inherit;font-weight:600}
   .pri{background:var(--g);color:#fff}.sec{background:#ecebe6;color:var(--t)}.del{background:#fbe9e7;color:var(--r)}
   .row{display:flex;gap:8px}
@@ -35,157 +39,208 @@
   .chip.on{background:var(--g);color:#fff}
   table{width:100%;border-collapse:collapse}
   th{font-size:12px;color:var(--m);text-align:left;font-weight:600;padding:6px 4px;border-bottom:1px solid var(--line)}
-  td{padding:10px 4px;border-bottom:1px solid var(--line);vertical-align:top}
-  td.q{text-align:right;font-weight:700;font-size:17px;white-space:nowrap;color:var(--g)}
-  th.q{text-align:right}
-  td.b{text-align:right;color:var(--m);font-size:13px;white-space:nowrap}
+  td{padding:9px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+  td.q{text-align:right;font-weight:700;font-size:16px;white-space:nowrap;color:var(--g)}
+  td.c{text-align:right;white-space:nowrap;font-size:14px}
+  th.r{text-align:right}
   tr.tot td{font-weight:700;border-bottom:0}
   .pre{white-space:pre-wrap;line-height:1.5}
   h3{margin:0 0 8px;font-size:15px;color:var(--g)}
-  .ing{display:grid;grid-template-columns:1fr 80px 66px 34px;gap:6px;margin-bottom:6px}
+  .ing{display:grid;grid-template-columns:1fr 74px 60px 34px;gap:6px;margin-bottom:6px}
   .ing input,.ing select{padding:9px 6px}
   .x{border:0;background:#fbe9e7;color:var(--r);border-radius:8px;font-size:18px}
   .empty{text-align:center;color:var(--m);padding:40px 10px}
   .big{font-size:22px;font-weight:700;text-align:center}
   .hint{font-size:12px;color:var(--m)}
-  .hide{display:none}
+  .warn{font-size:12px;color:var(--o)}
+  .hide{display:none!important}
+  .cost{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+  .cost div{background:var(--ol);border-radius:10px;padding:10px;text-align:center}
+  .cost b{display:block;font-size:20px;color:var(--o)}
+  .cost span{font-size:12px;color:var(--m)}
+  .price{font-weight:700;color:var(--o);text-align:right;white-space:nowrap}
+  .newbox{background:var(--gl);border-radius:10px;padding:10px;margin:8px 0}
 </style>
 </head>
 <body>
 <header>
   <button id="backBtn" class="hide" onclick="appBack()">‹ Back</button>
   <h1 id="title">Jeevis Recipes</h1>
-  <button id="menuBtn" onclick="show('backup')">Backup</button>
+  <button id="menuBtn" onclick="go('backup')">Backup</button>
 </header>
 <main id="main"></main>
-<button class="fab" id="fab" onclick="editRecipe()">+ Recipe</button>
+<button class="fab" id="fab"></button>
+<nav id="nav">
+  <button id="navR" onclick="tabGo('list')"><b>📖</b>Recipes</button>
+  <button id="navI" onclick="tabGo('ings')"><b>🧺</b>Ingredients</button>
+</nav>
 
 <script>
-const KEY='jeevisRecipes_v1';
+const KEY='jeevisData_v2', OLDKEY='jeevisRecipes_v1';
 const BRANDS=['Crisp7','Jeevis','Other'];
-const UNITS=['g','kg','ml','l','nos','tsp','tbsp','pinch'];
-let recipes=load(), view='list', curId=null, filter='All', search='', target=null, stack=[];
+const ING_UNITS=['g','ml','nos','tsp','tbsp','pinch'];
+const MULT={kg:1000,l:1000};
+let db=load(), view='list', curId=null, filter='All', search='', isearch='', target=null, stack=[];
+let draft=null, idraft=null, newFor=null, confirmDel=false;
 
-function load(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}}
-function save(){localStorage.setItem(KEY,JSON.stringify(recipes))}
+/* ---------- data ---------- */
+function load(){
+  let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(!d){d={recipes:[],ingredients:[]};
+    try{const old=JSON.parse(localStorage.getItem(OLDKEY));if(old){d.recipes=old}}catch(e){}}
+  d.recipes=d.recipes||[];d.ingredients=d.ingredients||[];
+  migrate(d);return d;
+}
+function migrate(d){ // old recipes stored ingredient names; link them to the master list
+  d.recipes.forEach(r=>r.items.forEach(i=>{
+    if(!i.ingId&&i.name){const ing=findOrAddIng(d,i.name,baseUnit(i.unit));i.ingId=ing.id;delete i.name}
+  }));
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(db))}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function num(v){const n=parseFloat(String(v).replace(/,/g,''));return isNaN(n)?0:n}
-function fmt(n){if(!isFinite(n))return'0';const d=n<10?2:(n<100?1:1);return(+n.toFixed(d)).toLocaleString('en-IN',{maximumFractionDigits:d})}
-function byId(id){return recipes.find(r=>r.id===id)}
+function fmt(n){if(!isFinite(n))return'0';const d=n<10?2:1;return(+n.toFixed(d)).toLocaleString('en-IN',{maximumFractionDigits:d})}
+function rs(n){return '₹'+(n<100&&Math.abs(n-Math.round(n))>0.004?(+n.toFixed(2)).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}):Math.round(n).toLocaleString('en-IN'))}
+function rec(id){return db.recipes.find(r=>r.id===id)}
+function ing(id){return db.ingredients.find(i=>i.id===id)}
+function baseUnit(u){return u==='kg'?'g':u==='l'?'ml':(ING_UNITS.includes(u)?u:'g')}
+function unitsFor(g){return !g?['g']:g.unit==='g'?['g','kg']:g.unit==='ml'?['ml','l']:[g.unit]}
+function findOrAddIng(d,name,unit){
+  const n=name.trim();let g=d.ingredients.find(x=>x.name.toLowerCase()===n.toLowerCase());
+  if(!g){g={id:uid(),name:n,unit:unit||'g',priceQty:unit==='g'||unit==='ml'||!unit?1000:1,price:0};d.ingredients.push(g)}
+  return g;
+}
+function hasPrice(g){return g&&g.price>0&&g.priceQty>0}
+function itemCost(i,f){const g=ing(i.ingId);if(!hasPrice(g))return null;return i.qty*f*(MULT[i.unit]||1)/g.priceQty*g.price}
+function usedIn(id){return db.recipes.filter(r=>r.items.some(i=>i.ingId===id))}
+function recipeCost(r){let c=0,miss=0;r.items.forEach(i=>{const x=itemCost(i,1);if(x===null)miss++;else c+=x});return{c,miss}}
 
-function show(v,id){if(view!==v||curId!==id)stack.push([view,curId]);view=v;curId=(id===undefined?curId:id);render();window.scrollTo(0,0)}
+/* ---------- navigation ---------- */
+function go(v,id){stack.push([view,curId]);view=v;curId=(id===undefined?curId:id);render();window.scrollTo(0,0)}
+function tabGo(v){stack=[];view=v;curId=null;render();window.scrollTo(0,0)}
 function appBack(){
-  if(!stack.length||view==='list'){return false}
-  const [v,id]=stack.pop();view=v;curId=id;if(v==='list')stack=[];render();return true;
+  if(view==='list')return false;
+  if(view==='ings'){tabGo('list');return true}
+  const p=stack.pop()||['list',null];view=p[0];curId=p[1];render();return true;
 }
-
 function render(){
-  const m=document.getElementById('main');
-  document.getElementById('backBtn').classList.toggle('hide',view==='list');
-  document.getElementById('menuBtn').classList.toggle('hide',view!=='list');
-  document.getElementById('fab').classList.toggle('hide',view!=='list');
-  if(view==='list')m.innerHTML=listView();
-  else if(view==='recipe')m.innerHTML=recipeView();
-  else if(view==='edit')m.innerHTML=editView();
-  else if(view==='backup')m.innerHTML=backupView();
-  setTitle();
-}
-function setTitle(){
-  const r=byId(curId);
-  document.getElementById('title').textContent=
-    view==='list'?'Jeevis Recipes':view==='backup'?'Backup & Restore':
-    view==='edit'?(r?'Edit Recipe':'New Recipe'):(r?r.name:'Recipe');
+  const m=document.getElementById('main'), top=view==='list'||view==='ings';
+  document.getElementById('backBtn').classList.toggle('hide',top);
+  document.getElementById('menuBtn').classList.toggle('hide',!top);
+  document.getElementById('nav').classList.toggle('hide',!top);
+  const fab=document.getElementById('fab');fab.classList.toggle('hide',!top);
+  fab.textContent=view==='ings'?'+ Ingredient':'+ Recipe';
+  fab.onclick=view==='ings'?()=>editIng():()=>editRecipe();
+  document.getElementById('navR').classList.toggle('on',view==='list');
+  document.getElementById('navI').classList.toggle('on',view==='ings');
+  m.innerHTML=({list:listView,recipe:recipeView,edit:editView,ings:ingsView,ingEdit:ingEditView,backup:backupView})[view]();
+  const r=rec(curId);
+  document.getElementById('title').textContent=({list:'Jeevis Recipes',ings:'Ingredients & Prices',backup:'Backup & Restore',
+    edit:draft&&draft.id?'Edit Recipe':'New Recipe',ingEdit:idraft&&idraft.id?'Edit Ingredient':'New Ingredient',recipe:r?r.name:''})[view];
 }
 
-/* ---------- LIST ---------- */
+/* ---------- RECIPE LIST ---------- */
 function listView(){
   const tabs=['All',...BRANDS].map(b=>`<button class="tab ${filter===b?'on':''}" onclick="filter='${b}';render()">${b}</button>`).join('');
-  const s=search.toLowerCase();
-  const list=recipes.filter(r=>(filter==='All'||r.brand===filter)&&(!s||r.name.toLowerCase().includes(s)))
-    .sort((a,b)=>a.name.localeCompare(b.name));
-  const items=list.map(r=>`<div class="card rc" onclick="target=null;show('recipe','${r.id}')">
-      <div style="flex:1"><div class="nm">${esc(r.name)}</div>
-      <div class="sub">${r.items.length} ingredients · base ${fmt(r.base)} g</div></div>
-      <span class="badge b-${r.brand}">${r.brand}</span></div>`).join('');
   return `<div class="tabs">${tabs}</div>
-    <input placeholder="Search recipe…" value="${esc(search)}" oninput="search=this.value;document.getElementById('lst').innerHTML=listItems()" style="margin-bottom:12px">
-    <div id="lst">${items||`<div class="empty">No recipes yet.<br>Tap <b>+ Recipe</b> to add your first one.</div>`}</div>`;
+    <input placeholder="Search recipe…" value="${esc(search)}" oninput="search=this.value;document.getElementById('lst').innerHTML=recipeItems()" style="margin-bottom:12px">
+    <div id="lst">${recipeItems()}</div>`;
 }
-function listItems(){const t=document.createElement('div');t.innerHTML=listView();return t.querySelector('#lst').innerHTML}
+function recipeItems(){
+  const s=search.toLowerCase();
+  const list=db.recipes.filter(r=>(filter==='All'||r.brand===filter)&&(!s||r.name.toLowerCase().includes(s))).sort((a,b)=>a.name.localeCompare(b.name));
+  if(!list.length)return `<div class="empty">No recipes yet.<br>Tap <b>+ Recipe</b> to add one.</div>`;
+  return list.map(r=>{const {c,miss}=recipeCost(r);
+    return `<div class="card rc" onclick="target=null;go('recipe','${r.id}')">
+      <div style="flex:1"><div class="nm">${esc(r.name)}</div>
+      <div class="sub">${r.items.length} ingredients · base ${fmt(r.base)} g${c?` · <b style="color:var(--o)">${rs(c/r.base*1000)}/kg</b>${miss?'*':''}`:''}</div></div>
+      <span class="badge b-${r.brand}">${r.brand}</span></div>`}).join('');
+}
 
 /* ---------- RECIPE / CALCULATOR ---------- */
+const QUICK=[500,1000,2000,5000,10000,25000];
 function recipeView(){
-  const r=byId(curId);if(!r)return'';
-  const t=target??r.base, f=t/r.base;
-  const chips=[500,1000,2000,5000,10000,25000].map(v=>`<button class="chip ${t===v?'on':''}" onclick="setT(${v})">${v>=1000?v/1000+' kg':v+' g'}</button>`).join('');
-  let tot=0,totB=0;
-  const rows=r.items.map(i=>{
-    const q=i.qty*f; const g=i.unit==='g'?1:i.unit==='kg'?1000:0;
-    tot+=q*g;totB+=i.qty*g;
-    const kg=(i.unit==='g'&&q>=1000)?`<div class="hint">${fmt(q/1000)} kg</div>`:'';
-    return `<tr><td>${esc(i.name)}</td><td class="b">${fmt(i.qty)} ${i.unit}</td><td class="q">${fmt(q)} ${i.unit}${kg}</td></tr>`;
-  }).join('');
+  const r=rec(curId);if(!r)return'';
+  const t=target??r.base;
+  const chips=QUICK.map(v=>`<button class="chip ${t===v?'on':''}" onclick="setT(${v})">${v>=1000?v/1000+' kg':v+' g'}</button>`).join('');
   return `<div class="card">
       <div class="row" style="align-items:center;justify-content:space-between"><span class="badge b-${r.brand}">${r.brand}</span>
       <span class="hint">Recipe base: ${fmt(r.base)} g</span></div>
       <label>Make batch of (grams)</label>
       <input id="tgt" type="number" inputmode="decimal" value="${t}" oninput="setT(num(this.value),true)" class="big">
       <div class="chips">${chips}</div>
-      <div class="hint" style="margin-top:8px;text-align:center" id="fac">Multiplier × ${fmt(f)}</div>
     </div>
-    <div class="card"><h3>Ingredients</h3>
-      <table><thead><tr><th>Item</th><th class="q">For ${fmt(r.base)} g</th><th class="q">You need</th></tr></thead>
-      <tbody id="rows">${rows}${totB?`<tr class="tot"><td>Total (g/kg items)</td><td class="b">${fmt(totB)} g</td><td class="q">${fmt(tot)} g</td></tr>`:''}</tbody></table>
-    </div>
+    <div id="calc">${calcBlock(r,t)}</div>
     ${r.procedure?`<div class="card"><h3>Procedure</h3><div class="pre">${esc(r.procedure)}</div></div>`:''}
     ${r.notes?`<div class="card"><h3>Notes</h3><div class="pre">${esc(r.notes)}</div></div>`:''}
-    <div class="row"><button class="btn sec" style="flex:1" onclick="show('edit','${r.id}')">Edit</button>
+    <div class="row"><button class="btn sec" style="flex:1" onclick="editRecipe('${r.id}')">Edit</button>
     <button class="btn sec" style="flex:1" onclick="shareRecipe()">Share</button></div>`;
 }
+function calcBlock(r,t){
+  const f=t/r.base;let wt=0,cost=0,miss=0;
+  const rows=r.items.map(i=>{
+    const g=ing(i.ingId),q=i.qty*f,c=itemCost(i,f);
+    if(i.unit==='g')wt+=q;else if(i.unit==='kg')wt+=q*1000;
+    if(c===null)miss++;else cost+=c;
+    const kg=(i.unit==='g'&&q>=1000)?`<div class="hint">${fmt(q/1000)} kg</div>`:'';
+    return `<tr><td>${esc(g?g.name:'?')}<div class="hint">${fmt(i.qty)} ${i.unit} in ${fmt(r.base)} g</div></td>
+      <td class="q">${fmt(q)} ${i.unit}${kg}</td><td class="c">${c===null?'<span class="warn">no price</span>':rs(c)}</td></tr>`;
+  }).join('');
+  return `<div class="card"><h3>Product cost</h3>
+      <div class="cost"><div><b>${rs(cost)}</b><span>Batch of ${fmt(t)} g</span></div>
+      <div><b>${wt?rs(cost/wt*1000):'—'}</b><span>Per kg</span></div></div>
+      ${miss?`<div class="warn" style="margin-top:8px">⚠ ${miss} ingredient${miss>1?'s have':' has'} no price — add it in Ingredients.</div>`:''}
+    </div>
+    <div class="card"><h3>Ingredients</h3>
+      <table><thead><tr><th>Item</th><th class="r">You need</th><th class="r">Cost</th></tr></thead>
+      <tbody>${rows}<tr class="tot"><td>Total</td><td class="q">${fmt(wt)} g</td><td class="c"><b>${rs(cost)}</b></td></tr></tbody></table>
+      <div class="hint" style="margin-top:6px">Multiplier × ${fmt(f)}</div></div>`;
+}
 function setT(v,typing){
-  target=v>0?v:null;
-  if(typing){ // update table only, keep keyboard open
-    const tmp=document.createElement('div');tmp.innerHTML=recipeView();
-    document.getElementById('rows').innerHTML=tmp.querySelector('#rows').innerHTML;
-    document.getElementById('fac').textContent=tmp.querySelector('#fac').textContent;
-    document.querySelectorAll('.chip').forEach((c,i)=>c.classList.toggle('on',[500,1000,2000,5000,10000,25000][i]===v));
-  } else render();
+  target=v>0?v:null;const r=rec(curId);
+  if(typing){document.getElementById('calc').innerHTML=calcBlock(r,target??r.base);
+    document.querySelectorAll('.chip').forEach((c,i)=>c.classList.toggle('on',QUICK[i]===v));}
+  else render();
 }
 function shareRecipe(){
-  const r=byId(curId),t=target??r.base,f=t/r.base;
+  const r=rec(curId),t=target??r.base,f=t/r.base;let cost=0;
   let s=`${r.name} (${r.brand}) — batch ${fmt(t)} g\n\n`;
-  r.items.forEach(i=>s+=`• ${i.name}: ${fmt(i.qty*f)} ${i.unit}\n`);
+  r.items.forEach(i=>{const g=ing(i.ingId);s+=`• ${g?g.name:'?'}: ${fmt(i.qty*f)} ${i.unit}\n`;cost+=itemCost(i,f)||0});
   if(r.procedure)s+=`\nProcedure:\n${r.procedure}\n`;
   if(r.notes)s+=`\nNotes:\n${r.notes}\n`;
   shareText(s);
 }
 
-/* ---------- EDIT ---------- */
-let draft=null;
+/* ---------- RECIPE EDIT ---------- */
 function editRecipe(id){
-  const r=id?byId(id):null;
-  draft=r?JSON.parse(JSON.stringify(r)):{id:null,name:'',brand:filter!=='All'?filter:'Crisp7',base:1000,items:[{name:'',qty:'',unit:'g'}],procedure:'',notes:''};
-  curId=r?id:null;show('edit',curId);
+  const r=id?rec(id):null;newFor=null;
+  draft=r?JSON.parse(JSON.stringify(r)):{id:null,name:'',brand:filter!=='All'?filter:'Crisp7',base:1000,items:[{ingId:'',qty:'',unit:'g'}],procedure:'',notes:''};
+  go('edit',id||null);
+}
+function ingOptions(sel){
+  return `<option value="">Select…</option>`+[...db.ingredients].sort((a,b)=>a.name.localeCompare(b.name))
+    .map(g=>`<option value="${g.id}" ${g.id===sel?'selected':''}>${esc(g.name)}</option>`).join('')+`<option value="__new">＋ New ingredient…</option>`;
 }
 function editView(){
-  if(!draft||(curId&&draft.id!==curId)){const r=byId(curId);draft=r?JSON.parse(JSON.stringify(r)):draft}
   const d=draft;
-  const ing=d.items.map((i,k)=>`<div class="ing">
-      <input placeholder="Ingredient" value="${esc(i.name)}" oninput="draft.items[${k}].name=this.value">
+  const rows=d.items.map((i,k)=>{const g=ing(i.ingId);
+    return `<div class="ing">
+      <select onchange="pickIng(${k},this.value)">${ingOptions(i.ingId)}</select>
       <input placeholder="Qty" type="number" inputmode="decimal" value="${esc(i.qty)}" oninput="draft.items[${k}].qty=this.value">
-      <select onchange="draft.items[${k}].unit=this.value">${UNITS.map(u=>`<option ${u===i.unit?'selected':''}>${u}</option>`).join('')}</select>
-      <button class="x" onclick="draft.items.splice(${k},1);render()">×</button></div>`).join('');
+      <select onchange="draft.items[${k}].unit=this.value">${unitsFor(g).map(u=>`<option ${u===i.unit?'selected':''}>${u}</option>`).join('')}</select>
+      <button class="x" onclick="draft.items.splice(${k},1);render()">×</button></div>
+      ${newFor===k?newIngBox():''}`}).join('');
   return `<div class="card">
       <label>Recipe name</label><input value="${esc(d.name)}" oninput="draft.name=this.value" placeholder="e.g. Ragi Murukku">
       <div class="row"><div style="flex:1"><label>Brand</label><select onchange="draft.brand=this.value">${BRANDS.map(b=>`<option ${b===d.brand?'selected':''}>${b}</option>`).join('')}</select></div>
       <div style="flex:1"><label>Recipe is for (grams)</label><input type="number" inputmode="decimal" value="${esc(d.base)}" oninput="draft.base=this.value"></div></div>
     </div>
-    <div class="card"><h3>Ingredients (for base quantity)</h3>${ing}
-      <div class="row" style="margin-top:8px"><button class="btn sec" style="flex:1" onclick="draft.items.push({name:'',qty:'',unit:'g'});render()">+ Add ingredient</button>
+    <div class="card"><h3>Ingredients (for base quantity)</h3>${rows}
+      <div class="row" style="margin-top:8px"><button class="btn sec" style="flex:1" onclick="draft.items.push({ingId:'',qty:'',unit:'g'});newFor=null;render()">+ Add ingredient</button>
       <button class="btn sec" style="flex:1" onclick="document.getElementById('pst').classList.toggle('hide')">Paste list</button></div>
-      <div id="pst" class="hide"><label>Paste lines from Excel / WhatsApp — one ingredient per line, e.g. <i>Ragi flour 500 g</i></label>
-      <textarea id="pstT" placeholder="Ragi flour	500&#10;Rice flour, 200&#10;Chilli powder 15 g&#10;Salt - 12"></textarea>
+      <div id="pst" class="hide"><label>Paste lines from Excel / WhatsApp — one per line, e.g. <i>Ragi flour 500 g</i>. New names are added to Ingredients.</label>
+      <textarea id="pstT" placeholder="Ragi flour	500&#10;Rice flour, 200&#10;Chilli powder 15 g"></textarea>
       <button class="btn pri" style="margin-top:8px" onclick="pasteList()">Add these</button></div>
     </div>
     <div class="card"><label style="margin-top:0">Procedure</label><textarea oninput="draft.procedure=this.value" placeholder="Step 1…">${esc(d.procedure)}</textarea>
@@ -193,71 +248,155 @@ function editView(){
     <div class="row"><button class="btn pri" style="flex:2" onclick="saveDraft()">Save</button>
     ${d.id?`<button class="btn del" style="flex:1" onclick="delRecipe()">Delete</button>`:''}</div>`;
 }
+function newIngBox(){
+  return `<div class="newbox"><b style="font-size:14px">New ingredient</b>
+    <input id="niName" placeholder="Name, e.g. Ragi flour" style="margin-top:6px">
+    <div class="row" style="margin-top:6px"><select id="niUnit" style="flex:1">${ING_UNITS.map(u=>`<option>${u}</option>`).join('')}</select>
+    <input id="niPrice" type="number" inputmode="decimal" placeholder="₹ per 1000 (optional)" style="flex:2"></div>
+    <div class="row" style="margin-top:6px"><button class="btn pri" style="flex:1" onclick="addNewIng()">Add</button>
+    <button class="btn sec" style="flex:1" onclick="newFor=null;render()">Cancel</button></div></div>`;
+}
+function pickIng(k,v){
+  if(v==='__new'){newFor=k;render();setTimeout(()=>document.getElementById('niName')?.focus(),50);return}
+  const it=draft.items[k];it.ingId=v;const us=unitsFor(ing(v));if(!us.includes(it.unit))it.unit=us[0];newFor=null;render();
+}
+function addNewIng(){
+  const n=document.getElementById('niName').value.trim();if(!n)return toast('Enter ingredient name');
+  const u=document.getElementById('niUnit').value,p=num(document.getElementById('niPrice').value);
+  const g=findOrAddIng(db,n,u);if(p>0){g.price=p;g.priceQty=(u==='g'||u==='ml')?1000:1}
+  save();draft.items[newFor].ingId=g.id;draft.items[newFor].unit=unitsFor(g)[0];newFor=null;render();toast('Added to Ingredients');
+}
 function pasteList(){
   const lines=document.getElementById('pstT').value.split(/\n/).map(s=>s.trim()).filter(Boolean);
   const re=/^(.*?)[\s,:\t\-–=]+([\d.,]+)\s*(g|gm|gms|grams?|kg|ml|l|ltr|nos|no|tsp|tbsp|pinch)?\.?$/i;
-  const map={gm:'g',gms:'g',gram:'g',grams:'g',ltr:'l',no:'nos'};
-  let n=0;
-  draft.items=draft.items.filter(i=>i.name||i.qty);
-  lines.forEach(l=>{const m=l.match(re);
-    if(m){let u=(m[3]||'g').toLowerCase();u=map[u]||u;draft.items.push({name:m[1].trim(),qty:num(m[2]),unit:u});n++}
-    else draft.items.push({name:l,qty:'',unit:'g'});});
-  render();toast(n+' ingredients added — please check them');
+  const map={gm:'g',gms:'g',gram:'g',grams:'g',ltr:'l',no:'nos'};let n=0;
+  draft.items=draft.items.filter(i=>i.ingId||i.qty);
+  lines.forEach(l=>{const m=l.match(re);let name=l,qty='',u='g';
+    if(m){name=m[1].trim();qty=num(m[2]);u=(m[3]||'g').toLowerCase();u=map[u]||u;n++}
+    const g=findOrAddIng(db,name,baseUnit(u));draft.items.push({ingId:g.id,qty,unit:unitsFor(g).includes(u)?u:unitsFor(g)[0]})});
+  save();render();toast(n+' ingredients added — please check them');
 }
 function saveDraft(){
   const d=draft;
   if(!d.name.trim())return toast('Enter recipe name');
   if(num(d.base)<=0)return toast('Enter base quantity');
-  d.items=d.items.filter(i=>i.name.trim()).map(i=>({name:i.name.trim(),qty:num(i.qty),unit:i.unit}));
+  d.items=d.items.filter(i=>i.ingId&&ing(i.ingId)).map(i=>({ingId:i.ingId,qty:num(i.qty),unit:i.unit}));
   if(!d.items.length)return toast('Add at least one ingredient');
-  d.base=num(d.base);d.updated=Date.now();
-  if(d.id){recipes[recipes.findIndex(r=>r.id===d.id)]=d}else{d.id=uid();recipes.push(d)}
+  d.base=num(d.base);d.name=d.name.trim();d.updated=Date.now();
+  if(d.id){db.recipes[db.recipes.findIndex(r=>r.id===d.id)]=d}else{d.id=uid();db.recipes.push(d)}
   save();draft=null;
-  // replace edit screen with recipe screen
   if(stack.length&&stack[stack.length-1][0]==='recipe')stack.pop();
   view='recipe';curId=d.id;target=null;render();toast('Saved');
 }
 function delRecipe(){
   if(!confirmDel){confirmDel=true;toast('Tap Delete again to confirm');setTimeout(()=>confirmDel=false,3000);return}
-  recipes=recipes.filter(r=>r.id!==draft.id);save();draft=null;stack=[];view='list';curId=null;render();toast('Deleted');
+  db.recipes=db.recipes.filter(r=>r.id!==draft.id);save();draft=null;tabGo('list');toast('Deleted');
 }
-let confirmDel=false;
+
+/* ---------- INGREDIENTS ---------- */
+function ingsView(){
+  return `<div class="row" style="margin-bottom:12px"><input placeholder="Search ingredient…" value="${esc(isearch)}" oninput="isearch=this.value;document.getElementById('ilst').innerHTML=ingItems()" style="flex:1">
+    <button class="btn sec" onclick="document.getElementById('ipst').classList.toggle('hide')">Paste list</button></div>
+    <div id="ipst" class="card hide"><h3>Paste ingredients with price</h3>
+      <div class="hint">One per line: <b>name, quantity, price</b>. Copy from Excel or WhatsApp. If you leave out the quantity, the price is taken as per 1000 g.</div>
+      <textarea id="ipstT" style="margin-top:8px" placeholder="Ragi flour	1000	60&#10;Butter 500 g 280&#10;Cumin seeds, 1 kg, Rs 450&#10;Salt 25"></textarea>
+      <div class="hint" style="margin:6px 0">Existing names get their price updated; new names are added.</div>
+      <button class="btn pri" onclick="pasteIngs()">Add / update prices</button></div>
+    <div id="ilst">${ingItems()}</div>`;
+}
+function pasteIngs(){
+  const lines=document.getElementById('ipstT').value.split(/\n/).map(s=>s.trim()).filter(Boolean);
+  const re=/^(.*?)[\s,:\t\-–=]+(?:([\d.]+)\s*(g|gm|gms|grams?|kg|ml|l|ltr|nos|no|pcs)?[\s,:\t\-–=\/]+)?(?:₹|rs\.?)?\s*([\d.,]+)\s*(?:₹|rs|\/-)?\.?$/i;
+  const map={gm:'g',gms:'g',gram:'g',grams:'g',ltr:'l',no:'nos',pcs:'nos'};
+  let add=0,upd=0,bad=[];
+  lines.forEach(l=>{const m=l.match(re);if(!m||!m[1].trim()){bad.push(l);return}
+    let q=m[2]?num(m[2]):1000,u=(m[3]||'g').toLowerCase();u=map[u]||u;
+    if(!m[2]&&u==='g'){q=1000}
+    if(u==='kg'){q*=1000;u='g'}else if(u==='l'){q*=1000;u='ml'}
+    if(u==='nos'&&!m[2])q=1;
+    const name=m[1].trim(),ex=db.ingredients.find(g=>g.name.toLowerCase()===name.toLowerCase());
+    const g=ex||findOrAddIng(db,name,u);ex?upd++:add++;
+    g.price=num(m[4]);g.priceQty=q;if(!usedIn(g.id).length||g.unit===u)g.unit=u;});
+  save();render();toast(`${add} added, ${upd} updated`+(bad.length?` — ${bad.length} line(s) not understood`:''));
+}
+function ingItems(){
+  const s=isearch.toLowerCase();
+  const list=db.ingredients.filter(g=>!s||g.name.toLowerCase().includes(s)).sort((a,b)=>a.name.localeCompare(b.name));
+  if(!list.length)return `<div class="empty">No ingredients yet.<br>Tap <b>+ Ingredient</b> to add one with its price.</div>`;
+  const noP=db.ingredients.filter(g=>!hasPrice(g)).length;
+  return (noP?`<div class="warn" style="margin:-4px 0 10px">⚠ ${noP} ingredient${noP>1?'s':''} without price</div>`:'')+
+    list.map(g=>{const n=usedIn(g.id).length;
+    return `<div class="card rc" onclick="editIng('${g.id}')">
+      <div style="flex:1"><div class="nm">${esc(g.name)}</div><div class="sub">Used in ${n} recipe${n===1?'':'s'}</div></div>
+      <div class="price">${hasPrice(g)?`${rs(g.price)}<div class="hint" style="font-weight:400">per ${fmt(g.priceQty)} ${g.unit}</div>`:'<span class="warn">Add price</span>'}</div></div>`}).join('');
+}
+function editIng(id){
+  const g=id?ing(id):null;
+  idraft=g?{...g}:{id:null,name:'',unit:'g',priceQty:1000,price:''};
+  go('ingEdit',curId);
+}
+function ingEditView(){
+  const d=idraft,pq=[1000,500,100,1];
+  const per=num(d.price)>0&&num(d.priceQty)>0?`= ${rs(num(d.price)/num(d.priceQty)*(d.unit==='g'||d.unit==='ml'?1000:1))} per ${d.unit==='g'?'kg':d.unit==='ml'?'litre':d.unit}`:'';
+  const used=d.id?usedIn(d.id):[];
+  return `<div class="card">
+      <label style="margin-top:0">Ingredient name</label><input value="${esc(d.name)}" oninput="idraft.name=this.value" placeholder="e.g. Ragi flour">
+      <label>Measured in</label><select onchange="idraft.unit=this.value;if(this.value!=='g'&&this.value!=='ml')idraft.priceQty=1;render()">${ING_UNITS.map(u=>`<option ${u===d.unit?'selected':''}>${u}</option>`).join('')}</select>
+    </div>
+    <div class="card"><h3>Purchase price</h3>
+      <div class="row"><div style="flex:1"><label>Price ₹</label><input id="ip" type="number" inputmode="decimal" value="${esc(d.price)}" oninput="idraft.price=this.value;document.getElementById('per').textContent=perText()" placeholder="e.g. 85"></div>
+      <div style="flex:1"><label>For quantity (${d.unit})</label><input id="iq" type="number" inputmode="decimal" value="${esc(d.priceQty)}" oninput="idraft.priceQty=this.value;document.getElementById('per').textContent=perText()"></div></div>
+      ${d.unit==='g'||d.unit==='ml'?`<div class="chips">${pq.map(v=>`<button class="chip ${num(d.priceQty)===v?'on':''}" onclick="idraft.priceQty=${v};render()">${v} ${d.unit}</button>`).join('')}</div>`:''}
+      <div class="hint" id="per" style="margin-top:10px;font-size:14px;color:var(--o);font-weight:600">${per}</div>
+    </div>
+    ${used.length?`<div class="card"><h3>Used in</h3><div class="sub">${used.map(r=>esc(r.name)).join(', ')}</div></div>`:''}
+    <div class="row"><button class="btn pri" style="flex:2" onclick="saveIng()">Save</button>
+    ${d.id?`<button class="btn del" style="flex:1" onclick="delIng()">Delete</button>`:''}</div>`;
+}
+function perText(){const d=idraft;return num(d.price)>0&&num(d.priceQty)>0?`= ${rs(num(d.price)/num(d.priceQty)*(d.unit==='g'||d.unit==='ml'?1000:1))} per ${d.unit==='g'?'kg':d.unit==='ml'?'litre':d.unit}`:''}
+function saveIng(){
+  const d=idraft;d.name=d.name.trim();if(!d.name)return toast('Enter ingredient name');
+  const dup=db.ingredients.find(g=>g.id!==d.id&&g.name.toLowerCase()===d.name.toLowerCase());if(dup)return toast('Already exists');
+  d.price=num(d.price);d.priceQty=num(d.priceQty)||1;
+  if(d.id){Object.assign(ing(d.id),d)}else{d.id=uid();db.ingredients.push(d)}
+  save();idraft=null;appBack();toast('Saved');
+}
+function delIng(){
+  const used=usedIn(idraft.id);if(used.length)return toast('Used in '+used.length+' recipe(s) — remove it there first');
+  if(!confirmDel){confirmDel=true;toast('Tap Delete again to confirm');setTimeout(()=>confirmDel=false,3000);return}
+  db.ingredients=db.ingredients.filter(g=>g.id!==idraft.id);save();idraft=null;tabGo('ings');toast('Deleted');
+}
 
 /* ---------- BACKUP ---------- */
 function backupView(){
   return `<div class="card"><h3>Backup</h3>
-    <p class="hint">Recipes are stored only on this phone. Take a backup regularly and keep it on WhatsApp / Drive / email.</p>
-    <button class="btn pri" onclick="shareText(JSON.stringify({app:'JeevisRecipes',v:1,recipes},null,1),'jeevis-recipes-backup.json')">Share backup (${recipes.length} recipes)</button></div>
+    <p class="hint">Recipes and ingredient prices are stored only on this phone. Take a backup regularly and keep it on WhatsApp / Drive / email.</p>
+    <button class="btn pri" onclick="shareText(JSON.stringify({app:'JeevisRecipes',v:2,...db}))">Share backup (${db.recipes.length} recipes, ${db.ingredients.length} ingredients)</button></div>
     <div class="card"><h3>Restore</h3>
-    <p class="hint">Paste the backup text below. Recipes with the same name are updated, new ones are added.</p>
+    <p class="hint">Paste the backup text below. This replaces the data on this phone.</p>
     <textarea id="rst" placeholder='{"app":"JeevisRecipes",…}'></textarea>
     <button class="btn sec" style="margin-top:8px" onclick="restore()">Restore</button></div>`;
 }
 function restore(){
-  try{const o=JSON.parse(document.getElementById('rst').value);const list=o.recipes||o;let a=0,u=0;
-    list.forEach(r=>{if(!r.name||!Array.isArray(r.items))return;
-      const ex=recipes.find(x=>x.name.toLowerCase()===r.name.toLowerCase());
-      if(ex){Object.assign(ex,r,{id:ex.id});u++}else{recipes.push({...r,id:uid()});a++}});
-    save();toast(`${a} added, ${u} updated`);stack=[];view='list';render();
+  try{const o=JSON.parse(document.getElementById('rst').value);
+    const d={recipes:Array.isArray(o)?o:(o.recipes||[]),ingredients:o.ingredients||[]};
+    if(!d.recipes.length&&!d.ingredients.length)throw 0;
+    migrate(d);db=d;save();toast(`Restored ${d.recipes.length} recipes, ${d.ingredients.length} ingredients`);tabGo('list');
   }catch(e){toast('Backup text is not valid')}
 }
 
 /* ---------- helpers ---------- */
-function shareText(s,file){
+function shareText(s){
   if(window.Android&&Android.share){Android.share(s)}
   else if(navigator.share){navigator.share({text:s}).catch(()=>{})}
   else{navigator.clipboard?.writeText(s);toast('Copied')}
 }
 function toast(msg){
   let t=document.getElementById('toast');
-  if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#333;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;z-index:9;max-width:85%;text-align:center';document.body.appendChild(t)}
-  t.textContent=msg;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2200);
+  if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;left:50%;bottom:140px;transform:translateX(-50%);background:#333;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;z-index:9;max-width:85%;text-align:center';document.body.appendChild(t)}
+  t.textContent=msg;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2400);
 }
-// FAB opens a new recipe
-document.getElementById('fab').onclick=()=>editRecipe();
-// edit button from recipe view
-const _show=show;show=function(v,id){if(v==='edit'&&id)draft=JSON.parse(JSON.stringify(byId(id)));_show(v,id)};
-render();
+save();render();
 </script>
 </body>
 </html>
