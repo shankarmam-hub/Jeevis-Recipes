@@ -591,21 +591,46 @@ function delPack(){
 }
 
 /* ---------- BACKUP ---------- */
+function backupJSON(){return JSON.stringify({app:'JeevisRecipes',v:3,saved:new Date().toISOString(),...db})}
+let pendingRestore=null;
 function backupView(){
+  const p=pendingRestore;
   return `<div class="card"><h3>Backup</h3>
-    <p class="hint">Recipes and ingredient prices are stored only on this phone. Take a backup regularly and keep it on WhatsApp / Drive / email.</p>
-    <button class="btn pri" onclick="shareText(JSON.stringify({app:'JeevisRecipes',v:2,...db}))">Share backup (${db.recipes.length} recipes, ${db.ingredients.length} ingredients, ${db.packs.length} pack sizes)</button></div>
+    <p class="hint">Everything is stored only on this phone. Save a backup file to Google Drive (or WhatsApp) regularly.</p>
+    <button class="btn pri" style="width:100%" onclick="backupFile()">💾 Save backup file</button>
+    <div class="hint" style="margin-top:6px">${db.recipes.length} recipes · ${db.ingredients.length} ingredients · ${db.packs.length} packaging · ${db.batches.length} batches</div></div>
     <div class="card"><h3>Restore</h3>
-    <p class="hint">Paste the backup text below. This replaces the data on this phone.</p>
-    <textarea id="rst" placeholder='{"app":"JeevisRecipes",…}'></textarea>
-    <button class="btn sec" style="margin-top:8px" onclick="restore()">Restore</button></div>`;
+    <p class="hint">Choose a backup file from Google Drive, WhatsApp or Downloads. This <b>replaces</b> the data on this phone.</p>
+    <label class="btn sec" style="display:block;text-align:center;margin-top:4px">📂 Restore from file
+      <input type="file" accept=".json,.txt,application/json,text/plain,*/*" style="display:none" onchange="readBackup(this)"></label>
+    ${p?`<div class="newbox" style="margin-top:10px"><b>Backup found</b>
+      <div class="sub">${p.recipes.length} recipes · ${p.ingredients.length} ingredients · ${p.packs.length} packaging${p.saved?` · saved ${fdate(p.saved.slice(0,10))}`:''}</div>
+      <div class="warn" style="margin:6px 0">Current data on this phone will be replaced.</div>
+      <div class="row"><button class="btn pri" style="flex:1" onclick="applyRestore()">Restore now</button>
+      <button class="btn sec" style="flex:1" onclick="pendingRestore=null;render()">Cancel</button></div></div>`:''}
+    <details style="margin-top:12px"><summary class="hint">Or paste backup text</summary>
+      <textarea id="rst" placeholder='{"app":"JeevisRecipes",…}' style="margin-top:6px"></textarea>
+      <button class="btn sec" style="margin-top:8px" onclick="parseBackup(document.getElementById('rst').value)">Check text</button></details></div>`;
 }
-function restore(){
-  try{const o=JSON.parse(document.getElementById('rst').value);
-    const d={recipes:Array.isArray(o)?o:(o.recipes||[]),ingredients:o.ingredients||[],packs:o.packs||[],settings:o.settings||{wastage:5},batches:o.batches||[]};
+function backupFile(){
+  const name=`Jeevis_backup_${today()}.json`;
+  if(window.Android&&Android.shareFile)Android.shareFile(backupJSON(),name);
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([backupJSON()],{type:'application/json'}));a.download=name;a.click();}
+}
+function readBackup(inp){
+  const f=inp.files&&inp.files[0];if(!f)return;
+  const r=new FileReader();r.onload=()=>parseBackup(String(r.result));r.onerror=()=>toast('Could not read the file');r.readAsText(f);
+}
+function parseBackup(text){
+  try{const t=text.trim(),o=JSON.parse(t.slice(t.indexOf('{')>=0&&!t.startsWith('[')?t.indexOf('{'):0));
+    const d={recipes:Array.isArray(o)?o:(o.recipes||[]),ingredients:o.ingredients||[],packs:o.packs||[],settings:o.settings||{wastage:5},batches:o.batches||[],saved:o.saved};
     if(!d.recipes.length&&!d.ingredients.length)throw 0;
-    migrate(d);db=d;save();toast(`Restored ${d.recipes.length} recipes, ${d.ingredients.length} ingredients`);tabGo('list');
-  }catch(e){toast('Backup text is not valid')}
+    pendingRestore=d;render();
+  }catch(e){pendingRestore=null;render();toast('This is not a complete backup. If it came from a WhatsApp message it may be cut off — use a backup file.')}
+}
+function applyRestore(){
+  const d=pendingRestore;delete d.saved;migrate(d);db=d;pendingRestore=null;save();
+  toast(`Restored ${d.recipes.length} recipes, ${d.ingredients.length} ingredients`);tabGo('list');
 }
 
 /* ---------- helpers ---------- */

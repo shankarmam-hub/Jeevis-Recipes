@@ -35,7 +35,10 @@ public class PdfProvider extends ContentProvider {
         } catch (FileNotFoundException e) { return null; }
     }
 
-    @Override public String getType(Uri uri) { return "application/pdf"; }
+    @Override public String getType(Uri uri) {
+        String n = uri.getLastPathSegment();
+        return n != null && n.endsWith(".json") ? "application/json" : "application/pdf";
+    }
 
     @Override
     public ParcelFileDescriptor openFile(Uri uri, String mode) throws FileNotFoundException {
